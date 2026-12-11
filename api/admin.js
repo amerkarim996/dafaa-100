@@ -1,6 +1,6 @@
 import {
   json, readBody, checkAdmin, loadSettings, saveSettings, customExams,
-  listRecords, publicRecord, validateExam, DEFAULT_SETTINGS
+  listRecords, publicRecord, validateExam, findExamById
 } from './_lib.js';
 import { getJson, putJson, deleteFile, isConfigured } from './_gh.js';
 
@@ -27,6 +27,38 @@ export default async function handler(req, res) {
         attempts: records.map(publicRecord),
         exams,
         settings
+      });
+    }
+
+    if (action === 'student') {
+      const attemptId = String(payload.attemptId || '');
+      if (!/^a_[a-f0-9]{24}$/.test(attemptId)) return json(res, 400, { ok: false, error: 'رقم جلسة غير صالح.' });
+      const file = await getJson(`records/${attemptId}.json`);
+      if (!file) return json(res, 404, { ok: false, error: 'الجلسة مش موجودة.' });
+      const r = file.data;
+      const exam = await findExamById(r.examId);
+      const questions = exam
+        ? exam.questions.map((q) => {
+            const chosen = r.answers && Object.prototype.hasOwnProperty.call(r.answers, q.id) ? r.answers[q.id] : null;
+            return {
+              id: q.id, unit: q.unit || '', text: q.text, options: q.options,
+              correct: q.answer, chosen, isCorrect: chosen === q.answer,
+              explanation: q.explanation || ''
+            };
+          })
+        : [];
+      return json(res, 200, {
+        ok: true,
+        student: {
+          ...publicRecord(r),
+          answers: r.answers || {},
+          correct: r.correct, total: r.total, passMark: r.passMark,
+          certificate: r.certificate || null,
+          startedAt: r.startedAt, submittedAt: r.submittedAt || null,
+          tabSwitches: r.tabSwitches || 0,
+          minutes: r.startedAt && r.submittedAt ? Math.round((new Date(r.submittedAt) - new Date(r.startedAt)) / 60000) : null
+        },
+        questions
       });
     }
 

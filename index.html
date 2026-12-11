@@ -170,7 +170,8 @@
     <p class="page-sub" id="cert-sub">—</p>
     <div class="cert-stage"><canvas id="cert-canvas" width="1600" height="1130"></canvas></div>
     <div class="result-actions">
-      <button class="btn btn-gold btn-pulse" id="btn-cert-download">تحميل الشهادة PNG</button>
+      <button class="btn btn-gold btn-pulse" id="btn-cert-pdf">تحميل الشهادة PDF</button>
+      <button class="btn btn-ghost" id="btn-cert-download">تحميل PNG</button>
       <button class="btn btn-ghost" id="btn-cert-share">مشاركة الشهادة</button>
       <button class="btn btn-ghost" id="btn-cert-print">طباعة / PDF</button>
       <a class="btn btn-ghost" href="#/">الرئيسية</a>
@@ -202,6 +203,11 @@
       <div class="panel">
         <div class="panel-head"><h2 class="panel-title">الطلاب والنتائج</h2><input id="admin-search" class="search" placeholder="ابحث بالاسم أو الرقم" /></div>
         <div class="table-wrap"><table id="admin-table"><thead><tr><th>الاسم</th><th>الموبايل</th><th>الامتحان</th><th>النسبة</th><th>الشهادة</th><th>بدأ</th><th>سلّم</th><th>خروج من الصفحة</th><th></th></tr></thead><tbody></tbody></table></div>
+      </div>
+
+      <div class="panel" id="admin-detail" hidden>
+        <div class="panel-head"><h2 class="panel-title" id="admin-detail-title">بيانات الطالب</h2><button class="btn btn-ghost btn-sm" id="admin-detail-close">إغلاق</button></div>
+        <div id="admin-detail-body"></div>
       </div>
 
       <div class="panel">

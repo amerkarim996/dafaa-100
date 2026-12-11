@@ -3,6 +3,7 @@ import { Store } from './store.js';
 import { gradeExam, fmtDate, validateStudent, validateExam } from './grade.js';
 import { initParticles, confetti, Sound, toast } from './effects.js';
 import { renderCertificate, downloadCanvas } from './cert.js';
+import { certificatePdfBlob, downloadPdf } from './pdf.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -574,6 +575,7 @@ function bindVerify() {
 /* ================= admin ================= */
 function bindAdmin() {
   $('#admin-refresh').addEventListener('click', () => reloadAdmin());
+  $('#admin-detail-close').addEventListener('click', () => { $('#admin-detail').hidden = true; });
   $('#admin-logout').addEventListener('click', () => {
     state.adminPass = null;
     $('#admin-panel').hidden = true;
@@ -585,6 +587,49 @@ function bindAdmin() {
   $('#admin-exam-upload').addEventListener('click', uploadExam);
   $('#admin-exam-template').addEventListener('click', downloadTemplate);
   $('#admin-save-settings').addEventListener('click', saveSettings);
+}
+
+async function openStudent(attemptId) {
+  const panel = $('#admin-detail');
+  const body = $('#admin-detail-body');
+  panel.hidden = false;
+  body.innerHTML = '<p class="hint">بنجيب بيانات الطالب…</p>';
+  try {
+    const data = await Store.admin(state.adminPass, 'student', { attemptId });
+    const s = data.student;
+    const qs = data.questions || [];
+    $('#admin-detail-title').textContent = s.name;
+    const cert = s.certificate || {};
+    body.innerHTML = `
+      <div class="kpis">
+        <div class="kpi"><b>${esc(s.percent ?? '—')}%</b><span>النسبة</span></div>
+        <div class="kpi"><b>${esc(s.correct ?? '—')} / ${esc(s.total ?? '—')}</b><span>الإجابات الصح</span></div>
+        <div class="kpi"><b>${esc(s.minutes ?? '—')}</b><span>دقائق في الامتحان</span></div>
+        <div class="kpi"><b>${esc(s.tabSwitches || 0)}</b><span>مرات الخروج من الصفحة</span></div>
+      </div>
+      <div class="table-wrap"><table>
+        <tbody>
+          <tr><th>الاسم</th><td>${esc(s.name)}</td></tr>
+          <tr><th>الموبايل</th><td dir="ltr">${esc(s.phone)}</td></tr>
+          <tr><th>الامتحان</th><td>${esc(s.examTitle || s.examId)}</td></tr>
+          <tr><th>بدأ</th><td>${esc(fmtDate(s.startedAt))}</td></tr>
+          <tr><th>سلّم</th><td>${s.submittedAt ? esc(fmtDate(s.submittedAt)) : 'لسه'}</td></tr>
+          <tr><th>الشهادة</th><td>${cert.serial ? `${esc(cert.serial)} · كود ${esc(cert.code || '—')}` : 'مفيش'}</td></tr>
+        </tbody>
+      </table></div>
+      <h3 class="panel-title" style="margin-top:1rem">كل الأسئلة والإجابات</h3>
+      <div class="review-list">
+        ${qs.map((q, i) => `<div class="rev ${q.isCorrect ? 'ok' : 'no'}">
+          <p class="rq">${i + 1}. ${esc(q.text)}</p>
+          <p class="ra">إجابته: <b>${q.chosen == null ? 'مفيش إجابة' : esc(q.options[q.chosen])}</b> ${q.isCorrect ? '✓' : '✗'}</p>
+          ${q.isCorrect ? '' : `<p class="ra">الصح: <b>${esc(q.options[q.correct])}</b></p>`}
+          <p class="re">${esc(q.explanation)}</p>
+        </div>`).join('')}
+      </div>`;
+    panel.scrollIntoView({ behavior: 'smooth' });
+  } catch (e) {
+    body.innerHTML = '<p class="err">تعذر جلب بيانات الطالب.</p>';
+  }
 }
 
 async function reloadAdmin() {
@@ -631,9 +676,10 @@ function renderAdminTable() {
       <td>${esc(fmtDate(x.startedAt))}</td>
       <td>${x.submittedAt ? esc(fmtDate(x.submittedAt)) : '—'}</td>
       <td>${x.tabSwitches || 0}</td>
-      <td><button class="btn btn-ghost btn-sm" data-del="${esc(x.attemptId)}">مسح الدخول</button></td>
+      <td><button class="btn btn-ghost btn-sm" data-view="${esc(x.attemptId)}">تفاصيل</button> <button class="btn btn-ghost btn-sm" data-del="${esc(x.attemptId)}">مسح الدخول</button></td>
     </tr>`).join('');
   $('#admin-table tbody').innerHTML = rows || '<tr><td colspan="9">مفيش بيانات لسه.</td></tr>';
+  $$('#admin-table [data-view]').forEach((b) => b.addEventListener('click', () => openStudent(b.dataset.view)));
   $$('#admin-table [data-del]').forEach((b) => b.addEventListener('click', async () => {
     if (!confirm('مسح دخول الطالب ده؟ هيقدر يدخل تاني من جديد.')) return;
     try {
