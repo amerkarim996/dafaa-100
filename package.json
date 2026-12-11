@@ -1,0 +1,18 @@
+{
+  "name": "dafaa-100-exams",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "دفعة الـ100% — منصة امتحانات الثانوية العامة: دخول مرة واحدة، تصحيح دقيق، وشهادة تقدير تلقائية عند 75%.",
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "dev": "node tools/serve.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "puppeteer": "^26.1.0"
+  }
+}

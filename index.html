@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>دفعة الـ100% | منصة امتحانات الثانوية العامة</title>
+<meta name="description" content="دفعة الـ100% — منصة امتحانات الثانوية العامة. دخول مرة واحدة، تصحيح دقيق، وشهادة تقدير تلقائية عند 75%. إدارة: Amer & Ziad">
+<meta name="theme-color" content="#0b1026">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230b1026'/%3E%3Ctext x='50' y='68' font-size='46' text-anchor='middle' fill='%23f5c451' font-family='Arial'%3E100%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800;900&family=Tajawal:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/app.css">
+</head>
+<body>
+<canvas id="fx-particles" aria-hidden="true"></canvas>
+<div class="aurora" aria-hidden="true"><span class="b b1"></span><span class="b b2"></span><span class="b b3"></span></div>
+
+<header class="topbar">
+  <a class="brand" href="#/" aria-label="دفعة الـ100%">
+    <span class="brand-badge">100%</span>
+    <span class="brand-text"><strong>دفعة الـ100%</strong><small>منصة امتحانات الثانوية العامة</small></span>
+  </a>
+  <nav class="topnav">
+    <a href="#/" data-nav="home">الرئيسية</a>
+    <a href="#/exams" data-nav="exams">الامتحانات</a>
+    <a href="#/admin" data-nav="admin">لوحة الإدارة</a>
+    <button id="sound-toggle" class="icon-btn" title="تشغيل/إيقاف المؤثرات الصوتية" aria-label="المؤثرات الصوتية">🔊</button>
+  </nav>
+</header>
+
+<main id="app" class="app">
+
+  <!-- ============ HOME ============ -->
+  <section id="view-home" class="view">
+    <div class="hero">
+      <p class="eyebrow">الثانوية العامة · دفعة 2027</p>
+      <h1 class="hero-title">وصلت لـ<span class="grad">100%</span>؟<br>خلّي شهادتك تتكلم.</h1>
+      <p class="hero-sub">امتحانات كاملة ومصححة بدقة، دخول مرة واحدة لكل طالب، وشهادة تقدير باسمك تطلع لوحدها لحظة ما توصل 75%.</p>
+      <div class="hero-actions">
+        <a class="btn btn-gold btn-lg" href="#/exams">ابدأ امتحانك الآن</a>
+        <a class="btn btn-ghost btn-lg" href="#/how">إزاي المنصة بتشتغل؟</a>
+      </div>
+      <div class="hero-stats" id="home-stats">
+        <div class="stat"><b id="stat-exams">—</b><span>امتحان متاح</span></div>
+        <div class="stat"><b id="stat-questions">—</b><span>سؤال مصحح</span></div>
+        <div class="stat"><b id="stat-students">—</b><span>طالب دخل</span></div>
+        <div class="stat"><b id="stat-pass">75%</b><span>حد شهادة التقدير</span></div>
+      </div>
+    </div>
+
+    <div class="panel" id="how">
+      <h2 class="panel-title">إزاي بتشتغل؟</h2>
+      <ol class="steps">
+        <li><span class="step-n">1</span><div><b>سجّل اسمك ورقمك</b><p>الدخول مرة واحدة بس لكل طالب — بعد كده الرقم مقفول ومحدش يقدر يعيد الامتحان مكانك.</p></div></li>
+        <li><span class="step-n">2</span><div><b>حل الامتحان في وقته</b><p>عدّاد وقت، حفظ تلقائي لكل إجابة، وتنبيه لو خرجت من الصفحة.</p></div></li>
+        <li><span class="step-n">3</span><div><b>تصحيح فوري وشرح</b><p>تعرف غلطت في إيه، والإجابة الصح والشرح جنب كل سؤال.</p></div></li>
+        <li><span class="step-n">4</span><div><b>شهادة تقدير تلقائية</b><p>لو نسبتك 75% أو أكتر، الشهادة باسمك تطلع في نفس اللحظة — تنزّلها أو تطبعها.</p></div></li>
+      </ol>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head"><h2 class="panel-title">الامتحانات المتاحة</h2><a class="link" href="#/exams">الكل</a></div>
+      <div id="home-exams" class="cards"></div>
+    </div>
+  </section>
+
+  <!-- ============ EXAMS ============ -->
+  <section id="view-exams" class="view">
+    <h1 class="page-title">الامتحانات المتاحة</h1>
+    <p class="page-sub">كل امتحان بيتصحح على السيرفر، والنتيجة بتتسجل باسمك مرة واحدة.</p>
+    <div id="exams-grid" class="cards"></div>
+  </section>
+
+  <!-- ============ ENTRY ============ -->
+  <section id="view-entry" class="view">
+    <div class="panel panel-narrow">
+      <h1 class="page-title">تسجيل الدخول للامتحان</h1>
+      <div class="exam-chip" id="entry-exam-chip"></div>
+      <form id="entry-form" class="form" autocomplete="off">
+        <label>الاسم بالكامل (زي ما هو مكتوب في شهادة الميلاد)
+          <input id="entry-name" name="name" type="text" required minlength="6" maxlength="60" placeholder="مثال: أحمد محمد علي حسن" />
+        </label>
+        <label>رقم الموبايل (11 رقم)
+          <input id="entry-phone" name="phone" type="tel" inputmode="numeric" required pattern="01[0-9]{9}" maxlength="11" placeholder="01xxxxxxxxx" />
+        </label>
+        <label class="check">
+          <input id="entry-agree" type="checkbox" required />
+          <span>أقر إن الدخول مرة واحدة بس، وإني مش هحاول أعيد الامتحان بحساب تاني.</span>
+        </label>
+        <div class="notice notice-warn" id="entry-notice">⚠️ بعد ما تبدأ، مفيش رجوع: الوقت بيمشي، والدخول التاني بنفس الرقم مرفوض.</div>
+        <div class="form-actions">
+          <button class="btn btn-gold" type="submit" id="entry-submit">ابدأ الامتحان</button>
+          <a class="btn btn-ghost" href="#/exams">رجوع</a>
+        </div>
+        <p class="err" id="entry-err" role="alert"></p>
+      </form>
+    </div>
+  </section>
+
+  <!-- ============ EXAM ============ -->
+  <section id="view-exam" class="view view-wide">
+    <div class="exam-top">
+      <div class="exam-meta">
+        <h2 id="exam-title">—</h2>
+        <p id="exam-sub">—</p>
+      </div>
+      <div class="timer" id="timer" aria-live="polite">
+        <div class="timer-ring" id="timer-ring"><span id="timer-text">00:00</span></div>
+        <small>الوقت المتبقي</small>
+      </div>
+    </div>
+    <div class="progress"><div class="progress-bar" id="exam-progress"></div></div>
+    <div class="exam-layout">
+      <div class="qcard" id="qcard">
+        <div class="qhead">
+          <span class="qnum" id="qnum">سؤال 1 من 12</span>
+          <span class="qtag" id="qtag">—</span>
+        </div>
+        <p class="qtext" id="qtext">—</p>
+        <div class="options" id="qoptions"></div>
+        <div class="qnav">
+          <button class="btn btn-ghost" id="btn-prev">السابق</button>
+          <button class="btn btn-ghost" id="btn-flag">علّم للمراجعة</button>
+          <button class="btn btn-gold" id="btn-next">التالي</button>
+        </div>
+      </div>
+      <aside class="qmap">
+        <h3>خريطة الأسئلة</h3>
+        <div class="qmap-grid" id="qmap"></div>
+        <div class="qmap-legend">
+          <span><i class="dot dot-done"></i> محلول</span>
+          <span><i class="dot dot-flag"></i> متعلّم</span>
+          <span><i class="dot"></i> فاضي</span>
+        </div>
+        <button class="btn btn-danger btn-block" id="btn-submit">تسليم الامتحان</button>
+        <p class="hint" id="exam-hint"></p>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ============ RESULT ============ -->
+  <section id="view-result" class="view">
+    <div class="panel result-panel">
+      <div class="score-wrap">
+        <svg class="score-ring" viewBox="0 0 120 120" aria-hidden="true">
+          <circle cx="60" cy="60" r="52" class="ring-bg"></circle>
+          <circle cx="60" cy="60" r="52" class="ring-fg" id="score-ring-fg"></circle>
+        </svg>
+        <div class="score-center"><b id="score-percent">0%</b><span id="score-frac">0 / 0</span></div>
+      </div>
+      <h1 id="result-title">النتيجة</h1>
+      <p id="result-msg" class="page-sub"></p>
+      <div class="result-actions">
+        <button class="btn btn-gold" id="btn-cert">عرض شهادة التقدير</button>
+        <button class="btn btn-ghost" id="btn-review">مراجعة الإجابات</button>
+        <a class="btn btn-ghost" href="#/">الرئيسية</a>
+      </div>
+      <div class="cert-note" id="cert-note"></div>
+    </div>
+    <div class="panel" id="review-panel" hidden>
+      <h2 class="panel-title">مراجعة الإجابات</h2>
+      <div id="review-list" class="review-list"></div>
+    </div>
+  </section>
+
+  <!-- ============ CERTIFICATE ============ -->
+  <section id="view-cert" class="view">
+    <h1 class="page-title">شهادة التقدير</h1>
+    <p class="page-sub" id="cert-sub">—</p>
+    <div class="cert-stage"><canvas id="cert-canvas" width="1600" height="1130"></canvas></div>
+    <div class="result-actions">
+      <button class="btn btn-gold" id="btn-cert-download">تحميل الشهادة PNG</button>
+      <button class="btn btn-ghost" id="btn-cert-print">طباعة / PDF</button>
+      <a class="btn btn-ghost" href="#/">الرئيسية</a>
+    </div>
+  </section>
+
+  <!-- ============ ADMIN ============ -->
+  <section id="view-admin" class="view">
+    <div id="admin-login" class="panel panel-narrow">
+      <h1 class="page-title">لوحة الإدارة</h1>
+      <p class="page-sub">إدارة: <b>Amer &amp; Ziad</b></p>
+      <form id="admin-form" class="form">
+        <label>كلمة سر الإدارة
+          <input id="admin-pass" type="password" required autocomplete="current-password" placeholder="••••••••••" />
+        </label>
+        <div class="form-actions"><button class="btn btn-gold" type="submit">دخول</button></div>
+        <p class="err" id="admin-err" role="alert"></p>
+      </form>
+      <p class="hint">لوحة الإدارة بتشتغل على نسخة Vercel (اللي فيها سيرفر). النسخة المحلية بتسجّل نتايجك على جهازك بس.</p>
+    </div>
+
+    <div id="admin-panel" hidden>
+      <div class="panel-head">
+        <h1 class="page-title">لوحة الإدارة</h1>
+        <div><button class="btn btn-ghost" id="admin-refresh">تحديث</button> <button class="btn btn-ghost" id="admin-logout">خروج</button></div>
+      </div>
+      <div class="kpis" id="admin-kpis"></div>
+
+      <div class="panel">
+        <div class="panel-head"><h2 class="panel-title">الطلاب والنتائج</h2><input id="admin-search" class="search" placeholder="ابحث بالاسم أو الرقم" /></div>
+        <div class="table-wrap"><table id="admin-table"><thead><tr><th>الاسم</th><th>الموبايل</th><th>الامتحان</th><th>النسبة</th><th>الشهادة</th><th>بدأ</th><th>سلّم</th><th>خروج من الصفحة</th><th></th></tr></thead><tbody></tbody></table></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head"><h2 class="panel-title">مجموعات الأسئلة</h2></div>
+        <p class="hint">تقدر تضيف أو تستبدل امتحان كامل بملف JSON من غير ما تلمس الكود. نفس شكل ملفات <code>data/exams</code>.</p>
+        <div class="form-row">
+          <input type="file" id="admin-exam-file" accept="application/json,.json" />
+          <button class="btn btn-gold" id="admin-exam-upload">ارفع / استبدل</button>
+          <button class="btn btn-ghost" id="admin-exam-template">نزّل ملف نموذج</button>
+        </div>
+        <div id="admin-exams" class="admin-exams"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head"><h2 class="panel-title">إعدادات</h2></div>
+        <div class="form-row">
+          <label class="inline"><input type="checkbox" id="admin-open" /> التسجيل مفتوح</label>
+          <label class="inline">حد الشهادة % <input type="number" id="admin-passmark" min="1" max="100" step="1" class="num" /></label>
+          <button class="btn btn-gold" id="admin-save-settings">حفظ</button>
+        </div>
+        <p class="hint" id="admin-settings-msg"></p>
+      </div>
+    </div>
+  </section>
+
+  <section id="view-404" class="view"><div class="panel panel-narrow"><h1 class="page-title">الصفحة مش موجودة</h1><p class="page-sub">الرابط غلط أو الصفحة اتشالت.</p><a class="btn btn-gold" href="#/">الرئيسية</a></div></section>
+</main>
+
+<footer class="footer">
+  <div class="foot-brand"><span class="brand-badge sm">100%</span> <b>دفعة الـ100%</b> · منصة امتحانات الثانوية العامة</div>
+  <div class="foot-meta">إدارة: <b>Amer &amp; Ziad</b> · <span id="foot-mode">—</span> · <a href="#/admin">لوحة الإدارة</a></div>
+</footer>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<canvas id="fx-confetti" aria-hidden="true"></canvas>
+
+<script type="module" src="assets/js/app.js"></script>
+</body>
+</html>
