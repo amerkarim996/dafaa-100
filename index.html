@@ -227,12 +227,29 @@
     </div>
   </section>
 
+  <section id="view-verify" class="view">
+    <div class="panel panel-narrow">
+      <h1 class="page-title">تحقق من شهادة</h1>
+      <p class="page-sub">اكتب رقم الشهادة وكود التحقق اللي مطبوعين عليها، والسيرفر يقولك لو الشهادة صحيحة وباسم مين.</p>
+      <form id="verify-form" class="form">
+        <label>رقم الشهادة
+          <input id="verify-serial" type="text" required placeholder="100-20261211-XXXXXX" dir="ltr" />
+        </label>
+        <label>كود التحقق (اختياري بس أقوى)
+          <input id="verify-code" type="text" placeholder="XXXXXXXX" dir="ltr" />
+        </label>
+        <div class="form-actions"><button class="btn btn-gold" type="submit">تحقق</button></div>
+      </form>
+      <div id="verify-result" class="verify-result"></div>
+    </div>
+  </section>
+
   <section id="view-404" class="view"><div class="panel panel-narrow"><h1 class="page-title">الصفحة مش موجودة</h1><p class="page-sub">الرابط غلط أو الصفحة اتشالت.</p><a class="btn btn-gold" href="#/">الرئيسية</a></div></section>
 </main>
 
 <footer class="footer">
   <div class="foot-brand"><span class="brand-badge sm">100%</span> <b>دفعة الـ100%</b> · منصة امتحانات الثانوية العامة</div>
-  <div class="foot-meta">إدارة: <b>Amer &amp; Ziad</b> · <span id="foot-mode">—</span> · <a href="#/admin">لوحة الإدارة</a></div>
+  <div class="foot-meta">إدارة: <b>Amer &amp; Ziad</b> · <span id="foot-mode">—</span> · <a href="#/verify">تحقق من شهادة</a> · <a href="#/admin">لوحة الإدارة</a></div>
 </footer>
 
 <div id="grading-overlay" aria-live="assertive">

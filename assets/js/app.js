@@ -57,6 +57,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   bindForms();
   bindExamControls();
   bindAdmin();
+  bindVerify();
   bindCert();
 
   window.addEventListener('hashchange', route);
@@ -121,6 +122,9 @@ async function route() {
       if (!state.certificate) { location.hash = '#/'; return; }
       show('view-cert');
       drawCertificate();
+      break;
+    case 'verify':
+      show('view-verify');
       break;
     case 'admin':
       show('view-admin');
@@ -528,6 +532,42 @@ async function drawCertificate() {
     ...c,
     grade: gradeLabel(Number(c.percent)),
     dateText: arabicDate(c.date)
+  });
+}
+
+/* ================= verify ================= */
+function bindVerify() {
+  const form = $('#verify-form');
+  if (!form) return;
+  form.addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    const serial = $('#verify-serial').value.trim().toUpperCase();
+    const code = $('#verify-code').value.trim().toUpperCase();
+    const out = $('#verify-result');
+    out.innerHTML = '<p class="hint">بنتحقق…</p>';
+    if (Store.mode !== 'server') {
+      out.innerHTML = '<div class="notice notice-warn">التحقق بيشتغل على نسخة السيرفر (Vercel) — النسخة المحلية مفيهاش سجلات للتحقق.</div>';
+      return;
+    }
+    try {
+      const res = await fetch(`api/verify?serial=${encodeURIComponent(serial)}&code=${encodeURIComponent(code)}`, { cache: 'no-store' });
+      const data = await res.json();
+      if (!data.valid) {
+        Sound.wrong();
+        out.innerHTML = `<div class="notice notice-warn">الشهادة مش صحيحة: ${esc(data.error || '')}</div>`;
+        return;
+      }
+      Sound.correct();
+      const c = data.certificate;
+      out.innerHTML = `<div class="notice" style="background:rgba(52,211,153,.12);border:1px solid rgba(52,211,153,.45);color:#d1fae5">
+        شهادة صحيحة<br>
+        <b>${esc(c.name)}</b> — نسبة <b>${esc(c.percent)}%</b> في ${esc(c.examTitle || '')}<br>
+        <small>صادرة: ${esc(fmtDate(c.issuedAt))} · رقم: ${esc(c.serial)}</small><br>
+        <a class="link" href="api/certificate?serial=${encodeURIComponent(c.serial)}&code=${encodeURIComponent(c.code || '')}" target="_blank" rel="noopener">عرض الشهادة الأصلية من السيرفر</a>
+      </div>`;
+    } catch {
+      out.innerHTML = '<div class="notice notice-warn">تعذر الاتصال بالسيرفر.</div>';
+    }
   });
 }
 
