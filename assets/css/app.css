@@ -271,3 +271,30 @@ tbody tr:hover{background:rgba(255,255,255,.04)}
 @media(prefers-reduced-motion:reduce){
   *{animation-duration:.001s!important;transition-duration:.001s!important}
 }
+
+/* ---------- مؤثرات متقدمة ---------- */
+@keyframes qin{from{opacity:0;transform:translateX(-18px) scale(.985)}to{opacity:1;transform:none}}
+.qcard.enter{animation:qin .34s cubic-bezier(.2,.8,.2,1) both}
+@keyframes pop{0%{transform:scale(1)}45%{transform:scale(1.035)}100%{transform:scale(1)}}
+.opt.sel{animation:pop .28s cubic-bezier(.2,.8,.2,1)}
+@keyframes optIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+#qoptions .opt{animation:optIn .3s both}
+#qoptions .opt:nth-child(2){animation-delay:.04s}
+#qoptions .opt:nth-child(3){animation-delay:.08s}
+#qoptions .opt:nth-child(4){animation-delay:.12s}
+.rev{animation:optIn .45s both}
+#grading-overlay{position:fixed;inset:0;z-index:80;display:none;place-items:center;background:rgba(6,9,22,.82);backdrop-filter:blur(10px)}
+#grading-overlay.on{display:grid;animation:optIn .25s both}
+.grading-box{text-align:center;display:grid;gap:1rem;justify-items:center}
+.grading-ring{width:96px;height:96px;border-radius:50%;border:4px solid rgba(255,255,255,.12);border-top-color:var(--gold);border-right-color:var(--teal);animation:spin .9s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.grading-box b{font-size:1.5rem;color:var(--gold)}
+.grading-box span{color:var(--muted);font-size:.9rem}
+@keyframes certIn{from{opacity:0;transform:scale(.965) translateY(10px)}to{opacity:1;transform:none}}
+.cert-stage.reveal{animation:certIn .7s cubic-bezier(.2,.8,.2,1) both;position:relative;overflow:hidden}
+.cert-stage.reveal::after{content:'';position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,rgba(245,196,81,.22) 50%,transparent 65%);transform:translateX(-120%);animation:sweep 1.5s .35s ease-out both;pointer-events:none}
+@keyframes sweep{to{transform:translateX(120%)}}
+.btn-pulse{animation:pulseGold 1.8s ease-in-out infinite}
+@keyframes pulseGold{0%,100%{box-shadow:0 14px 30px -14px rgba(245,196,81,.9)}50%{box-shadow:0 14px 44px -10px rgba(245,196,81,1)}}
+.badge-pass{display:inline-flex;align-items:center;gap:.4rem;background:rgba(52,211,153,.16);border:1px solid rgba(52,211,153,.5);color:#a7f3d0;padding:.35rem .8rem;border-radius:999px;font-size:.82rem;font-weight:800;margin-bottom:.6rem;animation:optIn .5s both}
+.score-center span{direction:ltr;unicode-bidi:isolate;letter-spacing:.5px}

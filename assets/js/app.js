@@ -276,6 +276,32 @@ function bindExamControls() {
   });
 }
 
+function vibrate(pattern) {
+  try { if (navigator.vibrate) navigator.vibrate(pattern); } catch {}
+}
+
+function showGrading() {
+  const el = $('#grading-overlay');
+  if (!el) return;
+  el.classList.add('on');
+  const label = $('#grading-percent');
+  let p = 0;
+  const iv = setInterval(() => {
+    p = Math.min(99, p + Math.max(1, Math.round(Math.random() * 9)));
+    if (label) label.textContent = p + '%';
+    if (p >= 99) clearInterval(iv);
+  }, 90);
+  el.dataset.timer = String(iv);
+}
+function hideGrading() {
+  const el = $('#grading-overlay');
+  if (!el) return;
+  clearInterval(Number(el.dataset.timer));
+  el.classList.remove('on');
+  const label = $('#grading-percent');
+  if (label) label.textContent = '0%';
+}
+
 function currentQ() {
   return state.exam ? state.exam.questions[state.idx] : null;
 }
@@ -310,6 +336,8 @@ function renderQuestion() {
     persistAnswers();
     renderQuestion();
   }));
+  const card = $('#qcard');
+  if (card) { card.classList.remove('enter'); void card.offsetWidth; card.classList.add('enter'); }
   $('#btn-prev').disabled = state.idx === 0;
   $('#btn-next').disabled = state.idx === total - 1;
   $('#btn-flag').textContent = state.flags.has(q.id) ? 'شيل العلامة' : 'علّم للمراجعة';
@@ -361,6 +389,8 @@ async function doSubmit(auto = false) {
   clearInterval(state.timerId);
   $('#btn-submit').disabled = true;
   $('#btn-submit').textContent = 'جاري التصحيح…';
+  showGrading();
+  vibrate([18, 40, 18]);
   try {
     const res = await Store.submit({
       attemptId: state.session.attemptId,
@@ -379,9 +409,11 @@ async function doSubmit(auto = false) {
       try { localStorage.setItem(certKey, JSON.stringify(state.certificate)); } catch {}
     }
     state.session = null;
+    hideGrading();
     location.hash = '#/result';
     if (!auto) Sound.correct();
   } catch (err) {
+    hideGrading();
     toast(err.message || 'فشل التسليم — جرب تاني');
     state.submitting = false;
     $('#btn-submit').disabled = false;
@@ -403,7 +435,7 @@ function renderResult() {
   if (!r) return;
   const pct = r.percent;
   $('#score-percent').textContent = '0%';
-  $('#score-frac').textContent = `${r.correct} / ${r.total}`;
+  $('#score-frac').textContent = `\u2066${r.correct} / ${r.total}\u2069`;
   const ring = $('#score-ring-fg');
   const circumference = 2 * Math.PI * 52;
   ring.style.stroke = r.passed ? 'var(--ok)' : 'var(--rose)';
@@ -427,6 +459,7 @@ function renderResult() {
   renderReview();
 
   if (r.passed) {
+    vibrate([30, 60, 30, 60, 90]);
     confetti($('#fx-confetti'), { duration: 3000 });
     Sound.fanfare();
     if (!state.autoCertShown) {
@@ -445,7 +478,7 @@ function renderReview() {
     const q = map.get(item.id) || {};
     const chosenTxt = item.chosen == null ? 'مفيش إجابة' : (q.options ? q.options[item.chosen] : '—');
     const correctTxt = q.options ? q.options[item.correct] : '—';
-    return `<div class="rev ${item.isCorrect ? 'ok' : 'no'}">
+    return `<div class="rev ${item.isCorrect ? 'ok' : 'no'}" style="animation-delay:${Math.min(i * 40, 600)}ms">
       <p class="rq">${i + 1}. ${esc(q.text || item.id)}</p>
       <p class="ra">إجابتك: <b>${esc(chosenTxt)}</b> ${item.isCorrect ? '✓' : '✗'}</p>
       ${item.isCorrect ? '' : `<p class="ra">الإجابة الصح: <b>${esc(correctTxt)}</b></p>`}
@@ -487,6 +520,9 @@ function arabicDate(iso) {
 async function drawCertificate() {
   const c = state.certificate;
   if (!c) return;
+  const stage = $('.cert-stage');
+  if (stage) { stage.classList.remove('reveal'); void stage.offsetWidth; stage.classList.add('reveal'); }
+  setTimeout(() => confetti($('#fx-confetti'), { duration: 2200, power: 0.7 }), 250);
   $('#cert-sub').textContent = `باسم ${c.name} · نسبة ${c.percent}% · رقم ${c.serial}`;
   await renderCertificate($('#cert-canvas'), {
     ...c,

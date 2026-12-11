@@ -170,7 +170,8 @@
     <p class="page-sub" id="cert-sub">—</p>
     <div class="cert-stage"><canvas id="cert-canvas" width="1600" height="1130"></canvas></div>
     <div class="result-actions">
-      <button class="btn btn-gold" id="btn-cert-download">تحميل الشهادة PNG</button>
+      <button class="btn btn-gold btn-pulse" id="btn-cert-download">تحميل الشهادة PNG</button>
+      <button class="btn btn-ghost" id="btn-cert-share">مشاركة الشهادة</button>
       <button class="btn btn-ghost" id="btn-cert-print">طباعة / PDF</button>
       <a class="btn btn-ghost" href="#/">الرئيسية</a>
     </div>
@@ -234,6 +235,13 @@
   <div class="foot-meta">إدارة: <b>Amer &amp; Ziad</b> · <span id="foot-mode">—</span> · <a href="#/admin">لوحة الإدارة</a></div>
 </footer>
 
+<div id="grading-overlay" aria-live="assertive">
+  <div class="grading-box">
+    <div class="grading-ring"></div>
+    <b id="grading-percent">0%</b>
+    <span>بنصحح إجاباتك ونجهّز الشهادة…</span>
+  </div>
+</div>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 <canvas id="fx-confetti" aria-hidden="true"></canvas>
 
