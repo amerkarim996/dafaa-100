@@ -88,6 +88,7 @@ export function publicRecord(r) {
     phone: r.phone,
     examId: r.examId,
     examTitle: r.examTitle,
+    track: r.track || '',
     startedAt: r.startedAt,
     submittedAt: r.submittedAt || null,
     percent: r.percent != null ? r.percent : null,

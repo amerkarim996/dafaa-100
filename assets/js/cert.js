@@ -34,6 +34,41 @@ function ornament(ctx, x, y, s, flip = 1) {
   ctx.restore();
 }
 
+
+function loadImage(src) {
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = () => resolve(null);
+    img.src = src;
+  });
+}
+
+function drawPortrait(ctx, img, x, y, r) {
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(x, y, r, 0, Math.PI * 2);
+  ctx.closePath();
+  ctx.clip();
+  if (img) {
+    const side = Math.min(img.width, img.height);
+    const sx = (img.width - side) / 2;
+    const sy = 0;
+    ctx.drawImage(img, sx, sy, side, side, x - r, y - r, r * 2, r * 2);
+  } else {
+    ctx.fillStyle = '#16204a';
+    ctx.fillRect(x - r, y - r, r * 2, r * 2);
+  }
+  ctx.restore();
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(x, y, r, 0, Math.PI * 2);
+  ctx.strokeStyle = 'rgba(245,196,81,.9)';
+  ctx.lineWidth = 3;
+  ctx.stroke();
+  ctx.restore();
+}
+
 function wrapText(ctx, text, maxWidth) {
   const words = String(text).split(' ');
   const lines = [];
@@ -151,53 +186,77 @@ export async function renderCertificate(canvas, data) {
   const percent = Number(data.percent || 0).toFixed(1).replace(/\.0$/, '');
   const body1 = `لحصوله على نسبة ${percent}% في ${data.examTitle || 'امتحان الثانوية العامة'}`;
   const body2 = `وذلك بتقدير ${data.grade || 'ممتاز'} · بتاريخ ${data.dateText || ''}`;
-  ctx.fillText(body1, W / 2, 712);
+  ctx.fillText(body1, W / 2, 700);
   ctx.fillStyle = '#b9c3e2';
   ctx.font = arabicFont(28, '500');
-  ctx.fillText(body2, W / 2, 764);
+  ctx.fillText(body2, W / 2, 748);
+
+  // شريط إنجليزي منفصل بمساحة تنفس فوقه وتحته
+  ctx.fillStyle = '#ffe9a8';
+  ctx.font = arabicFont(30, '800');
+  const enLine = 'Group 100% congratulates you';
+  ctx.fillText(enLine, W / 2, 814);
+  const enW = ctx.measureText(enLine).width;
+  ctx.strokeStyle = 'rgba(245,196,81,.45)';
+  ctx.lineWidth = 2;
+  const ruleY = 806;
+  const ruleGap = enW / 2 + 46;
+  [1, -1].forEach((dir) => {
+    ctx.beginPath();
+    ctx.moveTo(W / 2 + dir * ruleGap, ruleY);
+    ctx.lineTo(W / 2 + dir * (ruleGap + 90), ruleY);
+    ctx.stroke();
+  });
 
   const lines = wrapText(ctx, 'مع تمنياتنا بدوام التوفيق والتفوق، ومزيد من الإنجاز في رحلتك الدراسية.', W - 420);
   ctx.fillStyle = '#9aa6c8';
   ctx.font = arabicFont(24, '400');
-  lines.slice(0, 2).forEach((l, i) => ctx.fillText(l, W / 2, 822 + i * 34));
+  lines.slice(0, 1).forEach((l, i) => ctx.fillText(l, W / 2, 874 + i * 30));
 
   // التوقيعات
-  const sigY = 920;
+  const sigY = 972;
   ctx.textAlign = 'center';
   ctx.strokeStyle = 'rgba(245,196,81,.6)';
   ctx.lineWidth = 2;
   [W * 0.26, W * 0.74].forEach((x) => {
-    ctx.beginPath(); ctx.moveTo(x - 130, sigY); ctx.lineTo(x + 130, sigY); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x - 110, sigY); ctx.lineTo(x + 110, sigY); ctx.stroke();
   });
+  const [ziadImg, amerImg] = await Promise.all([
+    loadImage(new URL('../img/founder-a.jpg', import.meta.url).href),
+    loadImage(new URL('../img/founder-b.jpg', import.meta.url).href),
+  ]);
+  drawPortrait(ctx, ziadImg, W * 0.26 + 118, sigY - 32, 25);
+  drawPortrait(ctx, amerImg, W * 0.74 - 118, sigY - 32, 25);
+  ctx.textAlign = 'center';
   ctx.fillStyle = INK;
   ctx.font = arabicFont(34, '800');
-  ctx.fillText('Amer', W * 0.74, sigY - 18);
-  ctx.fillText('Ziad', W * 0.26, sigY - 18);
+  ctx.fillText('Amer', W * 0.74, sigY - 20);
+  ctx.fillText('Ziad', W * 0.26, sigY - 20);
   ctx.fillStyle = '#8f9bbd';
   ctx.font = arabicFont(21, '500');
-  ctx.fillText('إدارة المنصة', W * 0.74, sigY + 34);
-  ctx.fillText('إدارة المنصة', W * 0.26, sigY + 34);
+  ctx.fillText('إدارة المنصة', W * 0.74, sigY + 32);
+  ctx.fillText('إدارة المنصة', W * 0.26, sigY + 32);
 
   // ختم
   ctx.save();
-  ctx.translate(W / 2, 890);
+  ctx.translate(W / 2, 944);
   ctx.strokeStyle = 'rgba(245,196,81,.75)';
   ctx.lineWidth = 4;
-  ctx.beginPath(); ctx.arc(0, 0, 60, 0, Math.PI * 2); ctx.stroke();
+  ctx.beginPath(); ctx.arc(0, 0, 40, 0, Math.PI * 2); ctx.stroke();
   ctx.lineWidth = 2;
-  ctx.beginPath(); ctx.arc(0, 0, 50, 0, Math.PI * 2); ctx.stroke();
+  ctx.beginPath(); ctx.arc(0, 0, 32, 0, Math.PI * 2); ctx.stroke();
   ctx.fillStyle = GOLD;
-  ctx.font = arabicFont(14, '800');
-  ctx.fillText('شهادة معتمدة', 0, -12);
-  ctx.font = arabicFont(22, '900');
-  ctx.fillText('100%', 0, 22);
+  ctx.font = arabicFont(10, '800');
+  ctx.fillText('شهادة معتمدة', 0, -8);
+  ctx.font = arabicFont(17, '900');
+  ctx.fillText('100%', 0, 15);
   ctx.restore();
 
   // رقم الشهادة وكود التحقق
   ctx.textAlign = 'center';
   ctx.fillStyle = 'rgba(154,166,200,.55)';
-  ctx.font = arabicFont(18, '400');
-  ctx.fillText('شهادة تقدير صادرة من منصة دفعة الـ100%', W / 2, 1002);
+  ctx.font = arabicFont(16, '400');
+  ctx.fillText('شهادة تقدير صادرة من منصة دفعة الـ100%', W / 2, 1018);
 
   ctx.fillStyle = '#8f9bbd';
   ctx.font = arabicFont(18, '500');

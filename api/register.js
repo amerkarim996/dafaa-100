@@ -13,6 +13,11 @@ export default async function handler(req, res) {
   const v = validateStudent({ name: body.name, phone: body.phone });
   if (!v.ok) return json(res, 400, { ok: false, code: 'invalid', error: v.error });
 
+  const TRACKS = ['علمي رياضة', 'علمي علوم', 'أدبي'];
+  const track = String(body.track || '').trim();
+  if (!TRACKS.includes(track)) {
+    return json(res, 400, { ok: false, code: 'track', error: 'اختار المسار: علمي رياضة أو علمي علوم أو أدبي.' });
+  }
   const examId = String(body.examId || '');
   const exam = await findExamById(examId);
   if (!exam) return json(res, 404, { ok: false, code: 'no_exam', error: 'الامتحان ده مش موجود.' });
@@ -40,6 +45,7 @@ export default async function handler(req, res) {
     phone: v.phone,
     examId: exam.id,
     examTitle: exam.title,
+    track,
     startedAt: new Date().toISOString(),
     tokenHash: hash(token),
     tabSwitches: 0,
@@ -60,6 +66,7 @@ export default async function handler(req, res) {
     attemptId,
     token,
     startedAt: record.startedAt,
+    deadline: new Date(new Date(record.startedAt).getTime() + Number(exam.durationMinutes || 30) * 60000).toISOString(),
     exam: { id: exam.id, title: exam.title, durationMinutes: exam.durationMinutes, questionCount: exam.questions.length }
   });
 }

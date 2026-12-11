@@ -1,0 +1,13 @@
+import puppeteer from 'puppeteer';
+import { spawn } from 'node:child_process';
+const server = spawn('node', ['tools/serve.mjs'], { cwd: process.cwd(), env: { ...process.env, PORT: '4179' } });
+await new Promise((r) => setTimeout(r, 900));
+const browser = await puppeteer.launch({ executablePath: '/usr/bin/google-chrome', headless: 'new', args: ['--no-sandbox'] });
+const page = await browser.newPage();
+await page.setViewport({ width: 1200, height: 630, deviceScaleFactor: 1 });
+await page.goto('http://localhost:4179/tools/_og.html', { waitUntil: 'networkidle2' });
+await page.evaluate(() => document.fonts.ready);
+await new Promise((r) => setTimeout(r, 700));
+await page.screenshot({ path: '/downloads/og-card.png' });
+await browser.close(); server.kill();
+console.log('og shot done');

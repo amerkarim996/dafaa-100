@@ -177,3 +177,66 @@ test('كل سؤال: الإجابة الصح موجودة مرة واحدة با
     }
   }
 });
+
+// ===== الأسئلة المقالية: مطابقة متسامحة لكن ليست متهاونة =====
+import { answerMatches, parseNumeric, normalizeAnswer, gradeExam, isEssay } from '../assets/js/grade.js';
+
+test('المطابقة: نفس القيمة بصيغ مختلفة تُقبل', () => {
+  const q = { modelAnswer: '1/2' };
+  for (const given of ['0.5', '١/٢', ' 1 / 2 ', '0.50', '.5', 'الناتج 0.5']) {
+    assert.equal(answerMatches(given, q), true, given);
+  }
+  const q2 = { modelAnswer: '3+ت' };
+  assert.equal(answerMatches('3+ت', q2), true);
+  assert.equal(answerMatches('3 + ت', q2), true);
+});
+
+test('المطابقة: القيمة القريبة تُرفض والفراغ يُرفض', () => {
+  const q = { modelAnswer: '1/2' };
+  assert.equal(answerMatches('0.51', q), false);
+  assert.equal(answerMatches('0.499', q), false);
+  assert.equal(answerMatches('', q), false);
+  assert.equal(answerMatches('   ', q), false);
+  assert.equal(answerMatches(null, q), false);
+  assert.equal(answerMatches('تلاتة', q), false);
+});
+
+test('المطابقة: ± تقبل الإشارتين', () => {
+  const q = { modelAnswer: '±6' };
+  assert.equal(answerMatches('6', q), true);
+  assert.equal(answerMatches('-6', q), true);
+  assert.equal(answerMatches('٦', q), true);
+  assert.equal(answerMatches('7', q), false);
+});
+
+test('تحويل الأرقام العربية والفارسية', () => {
+  assert.equal(normalizeAnswer('١٢٣'), '123');
+  assert.equal(normalizeAnswer('۱۲۳'), '123');
+  assert.equal(parseNumeric('-٣/٤'), -0.75);
+});
+
+test('التصحيح: المقالي بتتحسب في النسبة زي الاختيار', () => {
+  const exam = {
+    id: 'mix', title: 'خلط', durationMinutes: 10, passMark: 75,
+    questions: [
+      { id: 'm1', text: 'اختيار', options: ['أ', 'ب', 'ج', 'د'], answer: 0, explanation: 'شرح' },
+      { id: 'm2', text: 'اختيار', options: ['أ', 'ب', 'ج', 'د'], answer: 1, explanation: 'شرح' },
+      { id: 'e1', type: 'essay', text: 'مقالي', modelAnswer: '1/2', steps: 'خطوات' },
+      { id: 'e2', type: 'essay', text: 'مقالي', modelAnswer: '6', steps: 'خطوات' }
+    ]
+  };
+  assert.equal(isEssay(exam.questions[2]), true);
+  const all = gradeExam(exam, { m1: 0, m2: 1, e1: '0.5', e2: '٦' });
+  assert.equal(all.total, 4);
+  assert.equal(all.correct, 4);
+  assert.equal(all.percent, 100);
+  assert.equal(all.passed, true);
+  assert.equal(all.essayCount, 2);
+
+  const three = gradeExam(exam, { m1: 0, m2: 1, e1: '0.6', e2: '' });
+  assert.equal(three.correct, 2);
+  assert.equal(three.percent, 50);
+  assert.equal(three.passed, false);
+  assert.equal(three.review[2].isCorrect, false);
+  assert.equal(three.review[3].isCorrect, false);
+});

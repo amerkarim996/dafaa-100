@@ -18,6 +18,8 @@ async function run(name, phone, correctCount) {
   await page.goto(base + '#/entry/' + exam.id, { waitUntil: 'networkidle2' });
   await page.type('#entry-name', name);
   await page.type('#entry-phone', phone);
+  await page.select('#entry-track', 'علمي رياضة');
+  await page.select('#entry-track', 'علمي رياضة');
   await page.click('#entry-agree');
   await page.click('#entry-submit');
   await page.waitForFunction(() => location.hash === '#/exam', { timeout: 10000 });
@@ -43,7 +45,8 @@ console.log('student1 server result:', a);
 await page.goto(base + '#/entry/' + exam.id, { waitUntil: 'networkidle2' });
 await page.type('#entry-name', 'أحمد محمد علي حسن');
 await page.type('#entry-phone', '01012345678');
-await page.click('#entry-agree');
+await page.select('#entry-track', 'علمي رياضة');
+  await page.click('#entry-agree');
 await page.click('#entry-submit');
 await new Promise((r) => setTimeout(r, 1500));
 console.log('second attempt error:', await page.$eval('#entry-err', (e) => e.textContent.trim()));

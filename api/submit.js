@@ -37,6 +37,10 @@ export default async function handler(req, res) {
   if (!exam) return json(res, 409, { ok: false, error: 'الامتحان اتشال من المنصة.' });
 
   const answers = (body.answers && typeof body.answers === 'object') ? body.answers : {};
+  const durationMs = Number(exam.durationMinutes || 30) * 60000;
+  const startedMs = new Date(record.startedAt).getTime();
+  const elapsedMs = Date.now() - startedMs;
+  const autoSubmitted = elapsedMs > durationMs + 15000;
   const result = gradeExam(exam, answers);
   const now = new Date().toISOString();
   const serial = result.passed ? makeSerial() : null;
@@ -63,7 +67,9 @@ export default async function handler(req, res) {
     review: result.review,
     serial,
     certificate,
-    tabSwitches: Number(body.tabSwitches) || record.tabSwitches || 0
+    tabSwitches: Number(body.tabSwitches) || record.tabSwitches || 0,
+    elapsedMinutes: Math.round(elapsedMs / 60000),
+    autoSubmitted
   };
 
   try {
@@ -72,5 +78,5 @@ export default async function handler(req, res) {
     return json(res, 502, { ok: false, code: 'store', error: 'تعذر حفظ النتيجة. جرّب التسليم تاني.' });
   }
 
-  return json(res, 200, { ok: true, result, certificate });
+  return json(res, 200, { ok: true, result, certificate, autoSubmitted, elapsedMinutes: Math.round(elapsedMs / 60000) });
 }

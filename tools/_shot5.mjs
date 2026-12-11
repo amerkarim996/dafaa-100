@@ -1,0 +1,31 @@
+import puppeteer from 'puppeteer';
+import { spawn } from 'node:child_process';
+const server = spawn('node', ['tools/serve.mjs'], { cwd: process.cwd(), env: { ...process.env, PORT: '4177' } });
+await new Promise((r) => setTimeout(r, 900));
+const browser = await puppeteer.launch({ executablePath: '/usr/bin/google-chrome', headless: 'new', args: ['--no-sandbox'] });
+const page = await browser.newPage();
+const errors = [];
+page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
+page.on('console', (m) => { if (m.type() === 'error') errors.push('console: ' + m.text()); });
+await page.setViewport({ width: 1360, height: 1000, deviceScaleFactor: 1 });
+await page.goto('http://localhost:4177/', { waitUntil: 'networkidle2' });
+await new Promise((r) => setTimeout(r, 900));
+const found = await page.$('.founders');
+if (found) { await found.screenshot({ path: '/downloads/da100-17-founders.png' }); }
+else { await page.screenshot({ path: '/downloads/da100-17-founders.png' }); }
+await page.setViewport({ width: 420, height: 900, deviceScaleFactor: 2 });
+await page.reload({ waitUntil: 'networkidle2' });
+await new Promise((r) => setTimeout(r, 700));
+const f2 = await page.$('.founders');
+if (f2) await f2.screenshot({ path: '/downloads/da100-18-founders-mobile.png' });
+await page.setViewport({ width: 1700, height: 1250 });
+await page.goto('http://localhost:4177/tools/_certshot.html', { waitUntil: 'networkidle2' });
+await page.waitForFunction('window.__done !== undefined', { timeout: 15000 }).catch(() => {});
+const ok = await page.evaluate(() => window.__done);
+const err = await page.evaluate(() => window.__err || null);
+await new Promise((r) => setTimeout(r, 400));
+const cv = await page.$('#c');
+await cv.screenshot({ path: '/downloads/da100-19-cert-full.png' });
+console.log('cert render:', ok, 'err:', err);
+console.log('errors:', errors.length ? errors : 'none');
+await browser.close(); server.kill();

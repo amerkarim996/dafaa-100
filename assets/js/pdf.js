@@ -12,8 +12,10 @@ const enc = new TextEncoder();
 
 export function buildCertificatePdf(img, imgWidth, imgHeight) {
   const canvas = { width: imgWidth, height: imgHeight };
-  const pw = 595.28, ph = 841.89;           // A4 بالنقاط
-  const margin = 36;
+  const landscape = canvas.width >= canvas.height;
+  const pw = landscape ? 841.89 : 595.28;   // A4 بالنقاط، بالاتجاه المناسب
+  const ph = landscape ? 595.28 : 841.89;
+  const margin = 0;                          // الشهادة تملأ الصفحة بحوافها
   const maxW = pw - margin * 2;
   const scale = Math.min(maxW / canvas.width, (ph - margin * 2) / canvas.height);
   const w = canvas.width * scale;

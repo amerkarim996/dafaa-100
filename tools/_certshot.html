@@ -1,0 +1,20 @@
+<!doctype html><html dir="rtl" lang="ar"><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<style>body{margin:0;background:#0b1026}canvas{width:1600px;height:1130px;display:block}</style>
+</head><body><canvas id="c" width="1600" height="1130"></canvas>
+<script type="module">
+import { renderCertificate } from '../assets/js/cert.js';
+import { certificatePdfBlob } from '../assets/js/pdf.js';
+window.__pdf = null;
+window.__done = renderCertificate(document.getElementById('c'), {
+  name: 'أحمد محمد علي حسن', percent: 87.5, grade: 'امتياز',
+  examTitle: 'شامل الجبر', dateText: '11 ديسمبر 2026',
+  serial: '100-2026-000123', code: 'A1B2C3D4'
+}).then(async () => {
+  const blob = await certificatePdfBlob(document.getElementById('c'));
+  const buf = new Uint8Array(await blob.arrayBuffer());
+  let s = ''; for (const b of buf) s += String.fromCharCode(b);
+  window.__pdf = btoa(s);
+  return true;
+}).catch((e) => { window.__err = String(e); return false; });
+</script></body></html>

@@ -15,7 +15,8 @@ const exam = BUILTIN_EXAMS[0];
 await page.goto(base + '#/entry/' + exam.id, { waitUntil: 'networkidle2' });
 await page.type('#entry-name', 'أحمد محمد علي حسن');
 await page.type('#entry-phone', '01012345678');
-await page.click('#entry-agree');
+await page.select('#entry-track', 'علمي رياضة');
+  await page.click('#entry-agree');
 await page.click('#entry-submit');
 await page.waitForFunction(() => location.hash === '#/exam', { timeout: 8000 });
 for (let i = 0; i < exam.questions.length; i++) {

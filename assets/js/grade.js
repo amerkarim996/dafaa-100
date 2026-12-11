@@ -1,17 +1,82 @@
 // منطق التصحيح المشترك بين المتصفح والسيرفر (بدون أي اعتماد على DOM)
+export function isEssay(q) {
+  return Boolean(q && (q.type === 'essay' || q.answer == null));
+}
+
+const AR = '٠١٢٣٤٥٦٧٨٩';
+const FA = '۰۱۲۳۴۵۶۷۸۹';
+
+export function normalizeAnswer(input) {
+  let s = String(input == null ? '' : input).trim();
+  s = s.replace(/[٠-٩]/g, (d) => String(AR.indexOf(d)));
+  s = s.replace(/[۰-۹]/g, (d) => String(FA.indexOf(d)));
+  s = s.replace(/[−–—]/g, '-').replace(/[٫،]/g, '.').replace(/,/g, '.');
+  s = s.replace(/\s+/g, '');
+  s = s.replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه');
+  s = s.replace(/[()\[\]{}]/g, '');
+  s = s.replace(/^(الناتج|الاجابه|الجواب|النتيجه)[:=]?/, '');
+  return s.toLowerCase();
+}
+
+export function parseNumeric(input) {
+  let n = normalizeAnswer(input);
+  if (!n) return null;
+  let both = false;
+  if (n.startsWith('±')) { both = true; n = n.slice(1); }
+  else if (n.startsWith('+-')) { both = true; n = n.slice(2); }
+  const m = n.match(/^([+-]?)(\d+(?:\.\d+)?|\.\d+)(?:\/(\d+(?:\.\d+)?|\.\d+))?$/);
+  if (!m) return null;
+  const sign = m[1] === '-' ? -1 : 1;
+  const num = parseFloat(m[2]);
+  const den = m[3] ? parseFloat(m[3]) : 1;
+  if (!den) return null;
+  return both ? { both: true, value: sign * num / den } : sign * num / den;
+}
+
+export function answerMatches(given, q) {
+  if (given == null || String(given).trim() === '') return false;
+  const accepted = [q.modelAnswer, ...(q.accepted || [])].filter((a) => a != null && String(a).trim() !== '');
+  if (!accepted.length) return false;
+  const g = parseNumeric(given);
+  const gIsNum = typeof g === 'number';
+  for (const a of accepted) {
+    const target = parseNumeric(a);
+    const tIsNum = typeof target === 'number';
+    if (gIsNum && tIsNum) {
+      if (Math.abs(g - target) <= 1e-9 * Math.max(1, Math.abs(target))) return true;
+      continue;
+    }
+    if (g && g.both && tIsNum) {
+      if (Math.abs(Math.abs(g.value) - Math.abs(target)) <= 1e-9 * Math.max(1, Math.abs(target))) return true;
+      continue;
+    }
+    if (target && target.both && gIsNum) {
+      if (Math.abs(Math.abs(g) - Math.abs(target.value)) <= 1e-9 * Math.max(1, Math.abs(target.value))) return true;
+      continue;
+    }
+    if (normalizeAnswer(given) === normalizeAnswer(a)) return true;
+  }
+  return false;
+}
+
 export function gradeExam(exam, answers) {
   const qs = exam.questions || [];
   const review = qs.map((q, i) => {
     const chosen = Object.prototype.hasOwnProperty.call(answers || {}, q.id) ? answers[q.id] : null;
-    return { id: q.id, index: i, chosen, correct: q.answer, isCorrect: chosen === q.answer, unit: q.unit || '' };
+    if (isEssay(q)) {
+      return { id: q.id, index: i, chosen, correct: q.modelAnswer || '', isCorrect: answerMatches(chosen, q), essay: true, unit: q.unit || '' };
+    }
+    return { id: q.id, index: i, chosen, correct: q.answer, isCorrect: chosen === q.answer, essay: false, unit: q.unit || '' };
   });
-  const correct = review.filter((r) => r.isCorrect).length;
-  const total = qs.length || 1;
+  const scored = review;
+  const correct = scored.filter((r) => r.isCorrect).length;
+  const total = scored.length || 1;
   const exact = (correct / total) * 100;
   const passMark = Number(exam.passMark || 75);
   return {
     correct,
-    total: qs.length,
+    total: scored.length,
+    essayCount: review.filter((r) => r.essay).length,
     percent: Math.round(exact * 10) / 10,
     passMark,
     passed: exact >= passMark,

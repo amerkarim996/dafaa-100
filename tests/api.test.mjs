@@ -78,7 +78,7 @@ function call(handler, method, body) {
 }
 
 const exam = BUILTIN_EXAMS[0];
-const student = { name: 'أحمد محمد علي حسن', phone: '01012345678', examId: exam.id };
+const student = { name: 'أحمد محمد علي حسن', phone: '01012345678', examId: exam.id, track: 'علمي رياضة' };
 
 test('health: السيرفر متظبط', async () => {
   const r = await call(health, 'GET');
@@ -109,7 +109,7 @@ test('register: رقم تاني بياخد جلسة منفصلة', async () => {
 test('register: بيانات ناقصة أو امتحان مش موجود بترجع خطأ واضح', async () => {
   const bad = await call(register, 'POST', { name: 'أحمد', phone: '010', examId: exam.id });
   assert.equal(bad.status, 400);
-  const noExam = await call(register, 'POST', { name: 'سارة محمد أحمد علي', phone: '01011112222', examId: 'nope' });
+  const noExam = await call(register, 'POST', { name: 'سارة محمد أحمد علي', phone: '01011112222', examId: 'nope', track: 'أدبي' });
   assert.equal(noExam.status, 404);
 });
 
@@ -179,7 +179,7 @@ test('admin: رفع امتحان جديد بيظهر في قائمة الامت�
   const list = await call(examsApi, 'GET');
   assert.ok(list.body.exams.some((e) => e.id === 'arabic-1'));
   // الامتحان المرفوع بيتصحح برضه
-  const reg = await call(register, 'POST', { name: 'هدى سامي محمد علي', phone: '01012121212', examId: 'arabic-1' });
+  const reg = await call(register, 'POST', { name: 'هدى سامي محمد علي', phone: '01012121212', examId: 'arabic-1', track: 'أدبي' });
   assert.equal(reg.status, 200);
   const sub = await call(submit, 'POST', { attemptId: reg.body.attemptId, token: reg.body.token, answers: { ar1: 0 } });
   assert.equal(sub.body.result.percent, 100);
@@ -196,19 +196,19 @@ test('admin: رفع امتحان بايظ بيترفض بأخطاء مفصلة',
 });
 
 test('admin: مسح دخول طالب بيرجعله حق الدخول', async () => {
-  const reg = await call(register, 'POST', { name: 'سلمى ماهر أحمد علي', phone: '01065656565', examId: exam.id });
-  const blocked = await call(register, 'POST', { name: 'سلمى ماهر أحمد علي', phone: '01065656565', examId: exam.id });
+  const reg = await call(register, 'POST', { name: 'سلمى ماهر أحمد علي', phone: '01065656565', examId: exam.id, track: 'علمي علوم' });
+  const blocked = await call(register, 'POST', { name: 'سلمى ماهر أحمد علي', phone: '01065656565', examId: exam.id, track: 'علمي علوم' });
   assert.equal(blocked.status, 409);
   const reset = await call(admin, 'POST', { password: 'test-admin-pass', action: 'reset', payload: { attemptId: reg.body.attemptId } });
   assert.equal(reset.status, 200);
-  const again = await call(register, 'POST', { name: 'سلمى ماهر أحمد علي', phone: '01065656565', examId: exam.id });
+  const again = await call(register, 'POST', { name: 'سلمى ماهر أحمد علي', phone: '01065656565', examId: exam.id, track: 'علمي علوم' });
   assert.equal(again.status, 200);
 });
 
 test('admin: قفل التسجيل بيمنع الدخول برسالة closed', async () => {
   const s = await call(admin, 'POST', { password: 'test-admin-pass', action: 'settings', payload: { open: false } });
   assert.equal(s.status, 200);
-  const r = await call(register, 'POST', { name: 'طارق حسن علي محمد', phone: '01078787878', examId: exam.id });
+  const r = await call(register, 'POST', { name: 'طارق حسن علي محمد', phone: '01078787878', examId: exam.id, track: 'علمي رياضة' });
   assert.equal(r.status, 403);
   assert.equal(r.body.code, 'closed');
   await call(admin, 'POST', { password: 'test-admin-pass', action: 'settings', payload: { open: true } });

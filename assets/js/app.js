@@ -222,7 +222,7 @@ function bindForms() {
   });
 }
 
-function beginSession({ attemptId, token, exam, name, phone, startedAt }) {
+function beginSession({ attemptId, token, exam, name, phone, startedAt, deadline }) {
   state.exam = exam;
   state.answers = {};
   state.flags = new Set();
@@ -232,7 +232,7 @@ function beginSession({ attemptId, token, exam, name, phone, startedAt }) {
   state.certificate = null;
   state.autoCertShown = false;
   const startMs = startedAt ? new Date(startedAt).getTime() : Date.now();
-  state.deadline = startMs + exam.durationMinutes * 60 * 1000;
+  state.deadline = deadline ? new Date(deadline).getTime() : startMs + exam.durationMinutes * 60 * 1000;
   state.session = { attemptId, token, examId: exam.id, name, phone, startedAt: startedAt || new Date().toISOString() };
   sessionStorage.setItem(SESSION_KEY, JSON.stringify(state.session));
   persistAnswers();
@@ -331,6 +331,20 @@ function renderQuestion() {
   $('#qtag').textContent = q.unit || q.difficulty || '';
   $('#qtext').textContent = q.text;
   const chosen = state.answers[q.id];
+  if (q.type === 'essay' || q.answer == null) {
+    $('#qoptions').innerHTML = `<label class="essay-box">اكتب الناتج النهائي هنا
+      <textarea id="essay-input" rows="3" placeholder="الناتج…">${esc(typeof chosen === 'string' ? chosen : '')}</textarea>
+    </label>`;
+    const ta = $('#essay-input');
+    if (ta) ta.addEventListener('input', () => {
+      state.answers[q.id] = ta.value;
+      persistAnswers();
+      const answered = Object.keys(state.answers).filter((k) => String(state.answers[k] || '').trim() !== '').length;
+      $('#exam-progress').style.width = (answered / exam.questions.length) * 100 + '%';
+    });
+    renderMap();
+    return;
+  }
   $('#qoptions').innerHTML = q.options.map((opt, i) =>
     `<button class="opt ${chosen === i ? 'sel' : ''}" data-i="${i}" type="button">
        <span class="k">${['أ', 'ب', 'ج', 'د'][i]}</span><span>${esc(opt)}</span>
@@ -349,9 +363,20 @@ function renderQuestion() {
   const answered = Object.keys(state.answers).length;
   $('#exam-progress').style.width = (answered / total) * 100 + '%';
   $('#exam-hint').textContent = `${answered} من ${total} محلول · ${state.tabSwitches ? 'مرات الخروج من الصفحة: ' + state.tabSwitches : ''}`;
+  renderMap();
+  startTimer();
+}
+
+function renderMap() {
+  const exam = state.exam;
+  if (!exam) return;
+  const answered = (id) => {
+    const v = state.answers[id];
+    return v != null && String(v).trim() !== '';
+  };
   $('#qmap').innerHTML = exam.questions.map((qq, i) => {
     const cls = ['qbtn'];
-    if (state.answers[qq.id] != null) cls.push('done');
+    if (answered(qq.id)) cls.push('done');
     if (state.flags.has(qq.id)) cls.push('flag');
     if (i === state.idx) cls.push('cur');
     return `<button class="${cls.join(' ')}" data-i="${i}" type="button">${i + 1}</button>`;
@@ -362,7 +387,10 @@ function renderQuestion() {
     persistAnswers();
     renderQuestion();
   }));
-  startTimer();
+  const total = exam.questions.length;
+  const done = exam.questions.filter((qq) => answered(qq.id)).length;
+  $('#exam-progress').style.width = (done / total) * 100 + '%';
+  $('#exam-hint').textContent = `${done} من ${total} محلول${state.tabSwitches ? ' · مرات الخروج من الصفحة: ' + state.tabSwitches : ''}`;
 }
 
 function startTimer() {
@@ -481,13 +509,16 @@ function renderReview() {
   const map = new Map(qs.map((q) => [q.id, q]));
   $('#review-list').innerHTML = r.review.map((item, i) => {
     const q = map.get(item.id) || {};
-    const chosenTxt = item.chosen == null ? 'مفيش إجابة' : (q.options ? q.options[item.chosen] : '—');
-    const correctTxt = q.options ? q.options[item.correct] : '—';
+    const isEssay = item.essay || q.type === 'essay';
+    const chosenTxt = isEssay
+      ? (String(item.chosen || '').trim() || 'مفيش إجابة')
+      : (item.chosen == null ? 'مفيش إجابة' : (q.options ? q.options[item.chosen] : '—'));
+    const correctTxt = isEssay ? (q.modelAnswer || '') : (q.options ? q.options[item.correct] : '—');
     return `<div class="rev ${item.isCorrect ? 'ok' : 'no'}" style="animation-delay:${Math.min(i * 40, 600)}ms">
       <p class="rq">${i + 1}. ${esc(q.text || item.id)}</p>
       <p class="ra">إجابتك: <b>${esc(chosenTxt)}</b> ${item.isCorrect ? '✓' : '✗'}</p>
       ${item.isCorrect ? '' : `<p class="ra">الإجابة الصح: <b>${esc(correctTxt)}</b></p>`}
-      <p class="re">${esc(q.explanation || '')}</p>
+      <p class="re">${esc(q.explanation || q.steps || '')}</p>
     </div>`;
   }).join('');
 }
